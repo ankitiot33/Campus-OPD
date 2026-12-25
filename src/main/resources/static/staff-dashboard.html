@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Queue management — Campus OPD</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2225%22 fill=%22%230d9488%22/><path d=%22M12 52h20l10-26 18 50 10-24h18%22 fill=%22none%22 stroke=%22white%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0d9488" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body data-scene="staff">
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+<div class="page">
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="index.html"><span class="brand-mark"><i data-icon="pulse"></i></span> Campus OPD · Staff</a>
+            <div class="nav-actions">
+                <span class="text-sm muted hide-sm" style="white-space:nowrap"><strong id="welcomeName" style="color:var(--text)">—</strong></span>
+                <button class="btn btn-secondary icon-btn" id="themeToggle" aria-label="Switch theme"></button>
+                <button class="btn btn-secondary btn-sm" id="logoutBtn" aria-label="Log out"><i data-icon="logout" style="width:16px;height:16px;display:inline-flex"></i> <span class="lbl">Log out</span></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container dash">
+        <section class="sos-panel hidden" id="sosPanel" aria-live="assertive" aria-label="Emergency alerts">
+            <div class="flex between center wrap gap-2">
+                <h2 class="mb-0" style="color:#ff8896"><i data-icon="siren" style="width:26px;height:26px;display:inline-flex;vertical-align:-5px"></i> Emergency alerts <span class="pill pill-closed" id="sosCount">0</span></h2>
+                <span class="text-sm muted">Newest alerts raise an alarm until someone opens them.</span>
+            </div>
+            <div id="sosList" style="display:grid;gap:12px"></div>
+        </section>
+
+        <div class="flex between center wrap gap-2">
+            <div>
+                <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:6px">Queue management</h1>
+                <p class="mb-0"><span class="pill pill-live" id="livePill">Live</span> &nbsp; Press <span class="kbd">N</span> to call the next patient.</p>
+                <label class="toggle mt-1" title="Plays a loud tone when a new emergency arrives"><input type="checkbox" id="sosSound" /> Emergency alarm sound</label>
+            </div>
+            <div class="filter-bar">
+                <div class="input-wrap"><select id="deptFilter" aria-label="Department filter"><option value="">All departments</option></select></div>
+                <button class="btn btn-primary btn-lg" id="callNextBtn">Call next patient</button>
+            </div>
+        </div>
+
+        <div class="grid grid-3 mt-3">
+            <div class="card text-center"><div class="stat-number" id="statWaiting">0</div><p class="text-sm mb-0">Waiting</p></div>
+            <div class="card text-center"><div class="stat-number" id="statProgress">0</div><p class="text-sm mb-0">In consultation</p></div>
+            <div class="card text-center"><div class="stat-number" id="statCompleted">0</div><p class="text-sm mb-0">Seen today</p></div>
+        </div>
+
+        <div class="dash-tabs" role="tablist">
+            <button class="dash-tab active" data-pane="waitingPane" role="tab">Waiting</button>
+            <button class="dash-tab" data-pane="progressPane" role="tab">In consultation</button>
+            <button class="dash-tab" data-pane="completedPane" role="tab">Completed</button>
+            <button class="dash-tab" data-pane="insightsPane" role="tab">Insights</button>
+            <button class="dash-tab" data-pane="activityPane" role="tab">Activity</button>
+        </div>
+
+        <section class="dash-pane" id="waitingPane">
+            <div id="waitingList"></div>
+            <div class="card empty-state hidden" id="waitingEmpty"><div class="empty-icon"><i data-icon="ticket"></i></div><p><strong>No one is waiting.</strong></p><p class="text-sm mb-0">New tokens appear here as students take them.</p></div>
+        </section>
+        <section class="dash-pane hidden" id="progressPane">
+            <div id="progressList"></div>
+            <div class="card empty-state hidden" id="progressEmpty"><div class="empty-icon"><i data-icon="pulse"></i></div><p><strong>No one is with a doctor right now.</strong></p><p class="text-sm mb-0">Call the next patient from the Waiting tab.</p></div>
+        </section>
+        <section class="dash-pane hidden" id="completedPane">
+            <div id="completedList"></div>
+            <div class="card empty-state hidden" id="completedEmpty"><div class="empty-icon"><i data-icon="check"></i></div><p><strong>No consultations completed yet.</strong></p></div>
+        </section>
+        <section class="dash-pane hidden" id="insightsPane">
+            <div class="kpis">
+                <div class="card kpi"><div class="stat-number" id="kIssued">0</div><small>tokens today</small></div>
+                <div class="card kpi"><div class="stat-number" id="kDone">0</div><small>consultations done</small></div>
+                <div class="card kpi"><div class="stat-number" id="kWait">—</div><small>average wait</small></div>
+                <div class="card kpi"><div class="stat-number" id="kConsult">—</div><small>average consultation</small></div>
+            </div>
+            <p class="text-sm mt-2" id="kExtra">&nbsp;</p>
+            <div class="grid grid-2 mt-2" style="align-items:stretch">
+                <div class="card flat">
+                    <h3>Tokens by hour <span class="text-sm muted" id="busiestNote"></span></h3>
+                    <div class="hbars" id="hourBars" aria-label="Tokens issued per hour"></div>
+                </div>
+                <div class="card flat">
+                    <h3>Last 7 days</h3>
+                    <div class="hbars" id="weekBars" aria-label="Tokens per day"></div>
+                </div>
+            </div>
+            <div class="card flat mt-2">
+                <h3>By department today</h3>
+                <div id="deptRows"></div>
+            </div>
+            <div class="card flat mt-2">
+                <h3>Report for the office</h3>
+                <p class="text-sm">Tokens per day, department and outcome. Numbers only, no patient names.</p>
+                <div class="flex center gap-1 wrap">
+                    <select id="reportDays" aria-label="Report period">
+                        <option value="7">Last 7 days</option>
+                        <option value="30">Last 30 days</option>
+                        <option value="90">Last 90 days</option>
+                    </select>
+                    <button type="button" class="btn btn-secondary" id="reportBtn">Download CSV</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="dash-pane hidden" id="activityPane">
+            <div class="card flat">
+                <h3>Recent staff activity</h3>
+                <div class="feed" id="auditFeed"></div>
+                <div class="empty-state hidden" id="auditEmpty"><p class="mb-0">Nothing yet. Calls, no-shows, prescriptions and emergency updates are logged here.</p></div>
+            </div>
+            <div class="card flat mt-2" id="securityCard">
+                <h3>Account security</h3>
+                <p class="text-sm" id="tfaState">Checking…</p>
+                <div id="tfaSetup" class="hidden">
+                    <p class="text-sm">Scan this with Google Authenticator, Microsoft Authenticator or any TOTP app, then enter the 6-digit code.</p>
+                    <canvas id="tfaQr" width="200" height="200" style="background:#fff;border-radius:10px;padding:8px"></canvas>
+                    <p class="text-sm">Or type this key: <code id="tfaSecret"></code></p>
+                </div>
+                <div id="tfaRecovery" class="hidden">
+                    <p class="text-sm"><strong>Save these recovery codes now.</strong> Each works once if you lose your phone. They are not shown again.</p>
+                    <pre id="tfaCodes" style="user-select:all"></pre>
+                </div>
+                <div class="flex center" style="gap:10px;flex-wrap:wrap">
+                    <input id="tfaCode" inputmode="numeric" maxlength="12" placeholder="Authenticator code" class="hidden" style="max-width:200px">
+                    <button class="btn btn-primary" id="tfaMainBtn" type="button">Turn on 2-step verification</button>
+                    <button class="btn btn-secondary" id="auditVerifyBtn" type="button">Verify audit log integrity</button>
+                </div>
+                <p class="text-sm" id="auditVerifyResult" role="status"></p>
+            </div>
+            <div class="card flat mt-2">
+                <h3>Recently closed emergencies</h3>
+                <div class="feed" id="sosRecent"></div>
+                <div class="empty-state hidden" id="sosRecentEmpty"><p class="mb-0">No closed emergencies yet.</p></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div class="modal-backdrop" id="prescriptionBackdrop" role="dialog" aria-modal="true" aria-labelledby="rxTitle">
+    <div class="modal" style="width:min(540px,100%)">
+        <button class="btn btn-secondary icon-btn modal-close" id="closePrescriptionBtn" aria-label="Close"><i data-icon="close"></i></button>
+        <h2 id="rxTitle">Prescription notes</h2>
+        <p class="text-sm mb-0" id="rxPatientInfo">—</p>
+        <div class="history-box hidden" id="rxHistory" aria-label="Earlier visits"></div>
+        <div style="height:14px"></div>
+        <form id="prescriptionForm">
+            <div class="field"><label for="rxDoctorName">Doctor name</label><div class="input-wrap"><input type="text" id="rxDoctorName" required readonly title="Taken from your signed-in account" placeholder="e.g. R. K. Sinha" /></div></div>
+            <div class="field"><label for="rxDiagnosis">Diagnosis</label><div class="input-wrap"><input type="text" id="rxDiagnosis" required maxlength="500" placeholder="e.g. Viral pharyngitis" /></div></div>
+            <div class="field"><label for="rxMedicines">Medicines</label><div class="input-wrap"><input type="text" id="rxMedicines" required maxlength="1000" placeholder="e.g. Paracetamol 500 mg, Azithromycin 500 mg" /></div></div>
+            <div class="field"><label for="rxDosage">Dosage instructions</label><div class="input-wrap"><input type="text" id="rxDosage" required maxlength="500" placeholder="e.g. 1 tablet twice daily after food for 5 days" /></div></div>
+            <div class="field"><label for="rxRemarks">Remarks</label><div class="input-wrap"><input type="text" id="rxRemarks" maxlength="500" placeholder="e.g. Review after 5 days if symptoms continue" /></div></div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="savePrescriptionBtn">Save and complete</button>
+        </form>
+    </div>
+</div>
+
+<script type="module" src="staff.js"></script>
+</body>
+</html>

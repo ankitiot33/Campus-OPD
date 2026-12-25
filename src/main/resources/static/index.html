@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Campus OPD — GEC Khagaria Health Clinic</title>
+    <meta name="description" content="Take your clinic token from your phone, watch your place in the queue live and keep every prescription in one place." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2225%22 fill=%22%230d9488%22/><path d=%22M12 52h20l10-26 18 50 10-24h18%22 fill=%22none%22 stroke=%22white%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0d9488" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+<div class="page">
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="index.html"><span class="brand-mark"><i data-icon="pulse"></i></span> Campus OPD</a>
+            <nav class="nav-links" aria-label="Sections">
+                <a href="#board">Live board</a>
+                <a href="#features">Features</a>
+                <a href="#emergency">Emergency</a>
+                <a href="#faq">FAQ</a>
+            </nav>
+            <div class="nav-actions">
+                <button class="btn btn-secondary icon-btn" id="themeToggle" aria-label="Switch theme"></button>
+                <a class="btn btn-primary btn-sm" href="login.html">Log in</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero" id="board">
+            <div class="container hero-grid">
+                <div>
+                    <span class="pill pill-live" id="openPill">Connecting to the clinic…</span>
+                    <h1 class="mt-2" data-split data-hi-html="डॉक्टर से मिलें, <span class=&quot;grad-text&quot;>इंतज़ार छोड़ें।</span>">See the doctor, <span class="grad-text">skip the waiting room.</span></h1>
+                    <p class="lead">Take a clinic token from your phone, watch your place in line update live, and keep every prescription from the GEC Khagaria health clinic in one place.</p>
+                    <div class="hero-cta">
+                        <a class="btn btn-primary btn-lg btn-glow" data-magnetic href="login.html?role=student&mode=signup">Get my token</a>
+                        <a class="btn btn-secondary btn-lg" data-magnetic href="login.html?role=staff">Staff sign in</a>
+                        <a class="btn btn-emergency btn-lg" data-magnetic href="emergency.html"><i data-icon="siren" style="display:inline-flex"></i> Emergency</a>
+                    </div>
+                    <svg class="ecg mt-3" viewBox="0 0 260 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24h70l8-6 8 6h10l10-20 12 38 10-18h40l8-6 8 6h76"/></svg>
+                </div>
+
+                <aside class="ticket-wrap" aria-label="Clinic right now">
+                    <div class="ticket" id="ticket">
+                        <div class="ticket-main" id="ticketMain">
+                            <div class="ticket-top"><span class="ticket-brand">Campus OPD</span><span class="pill pill-live">Live</span></div>
+                            <div class="ticket-tabs" id="ticketTabs" role="group" aria-label="Choose a department"></div>
+                            <p class="ticket-label" id="ticketLabel">Now serving</p>
+                            <div class="ticket-num none" id="ticketNum" aria-live="polite" aria-atomic="true"><span class="d">—</span></div>
+                            <div class="ticket-next"><span>Next</span><span id="ticketNext"></span></div>
+                        </div>
+                        <div class="ticket-stub">
+                            <div class="ticket-facts">
+                                <div><b id="statWaiting">–</b><span>waiting here</span></div>
+                                <div><b id="statServed">–</b><span>seen today</span></div>
+                            </div>
+                            <div class="barcode" id="barcode" aria-hidden="true"></div>
+                            <p class="ticket-hours" id="hoursLine"></p>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <div class="marquee" aria-hidden="true">
+            <div class="track">
+                <span>General Medicine</span><span>Dental</span><span>ENT</span><span>Orthopedics</span><span>Gynaecology</span><span>Dermatology</span>
+                <span>General Medicine</span><span>Dental</span><span>ENT</span><span>Orthopedics</span><span>Gynaecology</span><span>Dermatology</span>
+            </div>
+        </div>
+
+        <section class="section" id="features">
+            <div class="container">
+                <h2>Built for a busy campus clinic</h2>
+                <p>Everything a student needs before, during and after the visit.</p>
+                <div class="bento">
+                    <div class="card b-4 reveal"><div class="mini mini-q" aria-hidden="true"><i></i><i></i><i></i></div><div><h3>A live queue you can trust</h3><p class="mb-0">Your position, the token being served now, and an estimated wait that learns from how long each department really takes. No refreshing.</p></div></div>
+                    <div class="card b-2 reveal"><div class="mini mini-otp" aria-hidden="true"><b>4</b><b>8</b><b>1</b><b>5</b><b>0</b><b>7</b></div><div><h3>Verified accounts</h3><p class="mb-0">A 6-digit e-mail code on sign-up and sign-in. Staff access needs a clinic code.</p></div></div>
+                    <div class="card b-2 reveal"><div class="mini mini-ai" aria-hidden="true"><div class="u">toothache since 2 days</div><div class="a">Dental fits best.</div></div><div><h3>Which department?</h3><p class="mb-0">Describe symptoms in English, Hindi or Hinglish. It suggests a department, never a diagnosis.</p></div></div>
+                    <div class="card b-2 reveal"><div class="mini mini-rx" aria-hidden="true"><i></i><i></i><i></i></div><div><h3>Prescriptions kept safe</h3><p class="mb-0">Diagnosis, medicines and dosage from every visit, ready to print.</p></div></div>
+                    <div class="card b-2 reveal"><div class="mini mini-sos" aria-hidden="true"><span class="ripple"></span><span class="ripple"></span><span class="ripple"></span><span class="core"></span></div><div><h3>Emergency gateway</h3><p class="mb-0">Skips the queue and the login. Clinic staff see it instantly, with your location.</p></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" style="padding-top:0">
+            <div class="container">
+                <h2>Three steps, no queue at the door</h2>
+                <div class="grid grid-3 mt-3 steps">
+                    <div class="card reveal"><div class="step"><div><h3>Verify and sign in</h3><p class="mb-0">Create an account with your e-mail. A 6-digit code confirms it is really you.</p></div></div></div>
+                    <div class="card reveal"><div class="step"><div><h3>Pick a department</h3><p class="mb-0">See how many people are waiting, then take your token. You get the next free number.</p></div></div></div>
+                    <div class="card reveal"><div class="step"><div><h3>Walk in when called</h3><p class="mb-0">Your place and wait time update on their own. Your prescription lands in your account afterwards.</p></div></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="emergency" style="padding-top:0">
+            <div class="container">
+                <div class="sos-band reveal">
+                    <h2>Something serious? Don't wait in line.</h2>
+                    <p style="max-width:58ch">The Emergency gateway works without logging in, so a friend or bystander can raise it too. Clinic staff see a red alert with a sound and exactly where you are.</p>
+                    <div class="sos-feats">
+                        <div><b>Hold to send</b><span>A press-and-hold button, so it can't go off by accident.</span></div>
+                        <div><b>Tell us where</b><span>Hostel, library, ground or a landmark. Staff come to you.</span></div>
+                        <div><b>Live tracker</b><span>See Seen, On the way and Arrived update in real time.</span></div>
+                        <div><b>First-aid steps</b><span>Calm, safe instructions while help is coming.</span></div>
+                    </div>
+                    <div class="hero-cta">
+                        <a class="btn btn-emergency btn-lg" data-magnetic href="emergency.html"><i data-icon="siren" style="display:inline-flex"></i> Open emergency gateway</a>
+                        <a class="btn btn-secondary btn-lg" href="tel:108">Call ambulance 108</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="faq" style="padding-top:0">
+            <div class="container">
+                <h2>Questions students ask</h2>
+                <div class="faq">
+                    <details><summary>Do I have to be at the clinic to take a token?</summary><p>No. Take it from your hostel or class, then watch your position. Walk over when your number gets close.</p></details>
+                    <details><summary>What if I miss my turn?</summary><p>If you don't show up when called, staff mark it as a no-show and the queue moves on. You can take a new token.</p></details>
+                    <details><summary>Can I cancel a token?</summary><p>Yes, any time until the doctor has called it. Use Cancel on your token screen.</p></details>
+                    <details><summary>Who can see my prescriptions?</summary><p>You can, and the doctors at the clinic. Nobody else. Sign-in is protected by a password and an e-mail code.</p></details>
+                    <details><summary>Does the department helper diagnose me?</summary><p>No. It only suggests which department to visit. For anything that sounds serious it points you to the Emergency gateway.</p></details>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site" id="contact">
+        <div class="container foot-grid">
+            <div>
+                <a class="brand" href="index.html"><span class="brand-mark"><i data-icon="pulse"></i></span> Campus OPD</a>
+                <p class="mt-1 text-sm">A token and prescription system for the student health clinic.</p>
+            </div>
+            <div>
+                <h3>Find us</h3>
+                <div class="contact-line"><i data-icon="pin"></i><span id="cAddress">Government Engineering College, Khagaria, Bihar</span></div>
+                <div class="contact-line hidden" id="cPhoneRow"><i data-icon="phone"></i><a id="cPhone" href="#"></a></div>
+                <div class="contact-line hidden" id="cEmailRow"><i data-icon="mail"></i><a id="cEmail" href="#"></a></div>
+            </div>
+            <div>
+                <h3>Clinic hours</h3>
+                <div class="contact-line"><i data-icon="clock"></i><span id="cHours">—</span></div>
+                <p class="text-sm">In an emergency use the Emergency gateway, or call 108 (ambulance) or 112.</p>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script type="module" src="landing.js"></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My clinic visit — Campus OPD</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2225%22 fill=%22%230d9488%22/><path d=%22M12 52h20l10-26 18 50 10-24h18%22 fill=%22none%22 stroke=%22white%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0d9488" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body data-scene="student">
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+<div class="page">
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="index.html"><span class="brand-mark"><i data-icon="pulse"></i></span> Campus OPD</a>
+            <div class="nav-actions">
+                <a class="btn btn-sm btn-sos-nav" href="emergency.html" data-magnetic><i data-icon="siren" style="width:16px;height:16px;display:inline-flex"></i> Emergency</a>
+                <span class="text-sm muted hide-sm" style="white-space:nowrap">Hi, <strong id="welcomeName" style="color:var(--text)">there</strong></span>
+                <button class="btn btn-secondary icon-btn" id="themeToggle" aria-label="Switch theme"></button>
+                <button class="btn btn-secondary btn-sm" id="logoutBtn" aria-label="Log out"><i data-icon="logout" style="width:16px;height:16px;display:inline-flex"></i> <span class="lbl">Log out</span></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container dash">
+        <a class="sos-strip hidden" id="sosBanner" href="emergency.html" style="--primary:#ff4d5e;--primary-2:#ffb020;--primary-ink:#2b050a;text-decoration:none;margin-bottom:18px">
+            <span><strong>Your emergency alert <span id="sosCode">EM-000</span> is open.</strong><br /><span class="text-sm" id="sosState">Tap to see where help is.</span></span>
+            <span class="sos-call"><i data-icon="siren" style="display:inline-flex"></i> Track it</span>
+        </a>
+        <div class="flex between center wrap gap-2">
+            <div>
+                <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:6px">Your clinic visit</h1>
+                <p class="mb-0" id="hoursBanner">&nbsp;</p>
+            </div>
+            <button class="btn btn-primary btn-lg" id="openGetTokenBtn"><i data-icon="ticket" style="width:20px;height:20px;display:inline-flex"></i> Get a token</button>
+        </div>
+
+        <div class="dash-tabs" role="tablist">
+            <button class="dash-tab active" data-pane="tokenPane" role="tab">My token</button>
+            <button class="dash-tab" data-pane="historyPane" role="tab">Visit history</button>
+            <button class="dash-tab" data-pane="rxPane" role="tab">Prescriptions</button>
+        </div>
+
+        <section class="dash-pane" id="tokenPane">
+            <div class="card token-hero" id="activeTokenCard" style="display:none">
+                <span class="pill pill-waiting" id="tokenStatusPill">Waiting</span>
+                <p class="mt-2 mb-0" id="tokenDept">—</p>
+                <div class="token-number" id="tokenNumberDisplay">—</div>
+                <div class="grid grid-2 mt-3" style="max-width:520px;margin-inline:auto;align-items:center">
+                    <div class="ring" aria-hidden="true">
+                        <svg viewBox="0 0 120 120">
+                            <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+                            <circle class="track" cx="60" cy="60" r="52"/>
+                            <circle class="bar" id="ringBar" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+                        </svg>
+                        <div class="ring-label"><b id="queuePosition">0</b><span class="text-sm muted">ahead of you</span></div>
+                    </div>
+                    <div>
+                        <div class="stat-number"><span id="estWait">0</span> min</div>
+                        <p class="text-sm mb-0">estimated wait</p>
+                    </div>
+                </div>
+                <div class="now-serving" id="nowServingWrap"><i data-icon="bolt" style="width:15px;height:15px;display:inline-flex"></i> Now serving in this department: <b id="nowServing">—</b></div>
+                <p class="mt-2 mb-0 text-sm" id="tokenHint">Stay nearby. This screen updates by itself.</p>
+                <div class="flex center" style="justify-content:center; gap:10px; flex-wrap:wrap; margin-top:16px">
+                    <label class="toggle"><input type="checkbox" id="notifyToggle" /> Alert me when I'm next</label>
+                    <button class="btn btn-secondary btn-sm" id="printSlipBtn">Print slip</button>
+                    <button class="btn btn-danger btn-sm" id="cancelTokenBtn">Cancel this token</button>
+                </div>
+            </div>
+
+            <div class="card empty-state" id="noActiveToken">
+                <div class="empty-icon"><i data-icon="ticket"></i></div>
+                <h3>No active token</h3>
+                <p>Take a token for the department you need. You'll see your place in line here.</p>
+                <button class="btn btn-primary" id="emptyGetTokenBtn">Get a token</button>
+            </div>
+        </section>
+
+        <section class="dash-pane hidden" id="historyPane">
+            <div class="kpis" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+                <div class="card kpi"><div class="stat-number" id="kVisits">0</div><small>visits so far</small></div>
+                <div class="card kpi"><div class="stat-number" id="kLast" style="font-size:1.3rem;padding-top:.45rem">—</div><small>last visit</small></div>
+                <div class="card kpi"><div class="stat-number" id="kTop" style="font-size:1.3rem;padding-top:.45rem">—</div><small>most visited</small></div>
+            </div>
+            <div class="card flat">
+                <div class="filter-bar">
+                    <div class="input-wrap" style="flex:1"><input type="search" id="historySearch" placeholder="Search by department, doctor or diagnosis" aria-label="Search history" /></div>
+                </div>
+                <div class="table-scroll mt-2">
+                    <table class="data">
+                        <thead><tr><th>Date</th><th>Department</th><th>Doctor</th><th>Diagnosis</th></tr></thead>
+                        <tbody id="historyBody"></tbody>
+                    </table>
+                </div>
+                <div class="empty-state hidden" id="historyEmpty"><div class="empty-icon"><i data-icon="clock"></i></div><p class="mb-0">No visits yet. Finished consultations will show up here.</p></div>
+            </div>
+
+            <div class="card flat mt-2" id="privacyCard">
+                <h3>Your data and privacy</h3>
+                <p class="text-sm">Only you and the clinic doctors can see your visits and prescriptions. You can take a copy or close your account at any time.</p>
+                <div class="flex center gap-1 wrap">
+                    <button type="button" class="btn btn-secondary btn-sm" id="exportBtn">Download my data</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="signOutAllBtn">Sign out on all devices</button>
+                </div>
+                <details class="mt-2">
+                    <summary class="text-sm">Delete my account</summary>
+                    <p class="text-sm mt-1">Your name, e-mail and password are erased. Clinic medical records stay in the clinic's files without your name.</p>
+                    <div class="field"><label for="deletePassword">Type your password to confirm (Google accounts: type your e-mail)</label>
+                        <div class="input-wrap"><input type="password" id="deletePassword" autocomplete="current-password" /></div></div>
+                    <button type="button" class="btn btn-danger btn-sm" id="deleteAccountBtn">Delete my account for good</button>
+                </details>
+            </div>
+        </section>
+
+        <section class="dash-pane hidden" id="rxPane">
+            <div id="prescriptionList"></div>
+            <div class="card empty-state hidden" id="prescriptionEmpty"><div class="empty-icon"><i data-icon="pill"></i></div><p class="mb-0">No prescriptions yet. After a consultation, the doctor's notes appear here.</p></div>
+        </section>
+    </main>
+</div>
+
+<div class="modal-backdrop" id="getTokenBackdrop" role="dialog" aria-modal="true" aria-labelledby="tokenModalTitle">
+    <div class="modal">
+        <button class="btn btn-secondary icon-btn modal-close" id="closeGetTokenBtn" aria-label="Close"><i data-icon="close"></i></button>
+        <div class="flip"><div class="flip-inner" id="flipInner">
+            <div class="flip-front" id="getTokenForm">
+                <h2 id="tokenModalTitle">Get a token</h2>
+                <p>Choose the department you want to visit.</p>
+                <div class="form-error hidden" id="closedNote" role="alert"></div>
+                <div class="dept-grid" id="deptGrid" role="group" aria-label="Department"></div>
+                <div class="field-hint" id="liveDeptCount" style="margin:10px 0 16px">—</div>
+                <button class="btn btn-primary btn-block btn-lg" id="confirmTokenBtn">Confirm and get token</button>
+            </div>
+            <div class="flip-back" id="tokenSlipResult">
+                <p class="mb-0">Your token</p>
+                <div class="token-number" id="slipTokenNumber">—</div>
+                <p class="mb-0" id="slipDept">—</p>
+                <p class="text-sm mt-1 mb-0">Confirmed. You'll be called by the department staff.</p>
+            </div>
+        </div></div>
+    </div>
+</div>
+
+<button class="chat-bubble" id="chatBubble" aria-label="Which department should I visit?"><i data-icon="chat"></i></button>
+<div class="chat-panel" id="chatPanel" role="dialog" aria-label="Department helper">
+    <div class="chat-head"><span>Which department? <span class="badge-ai" id="aiBadge">AI</span></span><button class="btn btn-secondary icon-btn btn-sm" id="chatCloseBtn" aria-label="Close" style="width:32px;height:32px"><i data-icon="close"></i></button></div>
+    <div class="chat-body" id="chatBody">
+        <div class="chat-msg bot">Describe your symptoms in English, Hindi or Hinglish and I'll suggest a department. This is a guide, not a diagnosis.</div>
+    </div>
+    <div class="chips" id="chatChips" style="padding:0 14px 10px">
+        <button type="button" class="chip" data-q="toothache since 2 days">toothache since 2 days</button>
+        <button type="button" class="chip" data-q="fever and sore throat">fever and sore throat</button>
+        <button type="button" class="chip" data-q="skin rash, itching">skin rash, itching</button>
+        <button type="button" class="chip" data-q="knee pain after football">knee pain after football</button>
+    </div>
+    <div class="chat-input">
+        <input type="text" id="chatInput" maxlength="300" placeholder="e.g. kaan mein dard, fever" aria-label="Your symptoms" autocomplete="off" />
+        <button class="btn btn-primary icon-btn" id="chatSendBtn" aria-label="Send" style="width:40px;height:40px"><i data-icon="send"></i></button>
+    </div>
+</div>
+
+<script type="module" src="student.js"></script>
+</body>
+</html>

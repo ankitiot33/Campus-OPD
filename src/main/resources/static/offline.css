@@ -1,0 +1,4 @@
+.offline { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.offline .card { max-width: 520px; text-align: center; padding: 28px; }
+.offline .sos { display: grid; gap: 10px; margin: 18px 0; }
+.offline .sos h2 { margin: 0 0 4px; font-size: 1.1rem; color: #ff4d5e; }

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Now Serving — Campus OPD</title>
+    <meta name="description" content="Live waiting-room screen for the GEC Khagaria health clinic." />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#050a13" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="display.css" />
+</head>
+<body class="tv">
+<div class="tv-wrap">
+    <header class="tv-head">
+        <div class="tv-brand"><span class="brand-mark"><i data-icon="pulse"></i></span>
+            <div><b>Campus OPD</b><small>Government Engineering College, Khagaria</small></div></div>
+        <div class="tv-clock" aria-live="off"><b id="tvTime">--:--</b><small id="tvDate"></small></div>
+        <div class="tv-state"><span class="pill" id="tvOpen">Connecting…</span><small id="tvHours"></small></div>
+    </header>
+
+    <main class="tv-grid" id="tvGrid" aria-label="Now serving by department"></main>
+
+    <footer class="tv-foot">
+        <div class="tv-qr" id="tvQr" aria-hidden="true"></div>
+        <div class="tv-foot-text">
+            <b>Take your token on your phone</b>
+            <span id="tvUrl"></span>
+        </div>
+        <div class="tv-sos"><b>Emergency</b><span>Call 108 (ambulance) · 112</span></div>
+        <div class="tv-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="tvSound">Enable voice announcements</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="tvFull">Full screen</button>
+        </div>
+    </footer>
+</div>
+<script type="module" src="display.js"></script>
+</body>
+</html>

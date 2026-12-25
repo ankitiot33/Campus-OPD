@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Emergency — Campus OPD</title>
+    <meta name="description" content="Raise a medical emergency at GEC Khagaria without logging in. Clinic staff are alerted instantly and you can track their response." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2225%22 fill=%22%23e11d48%22/><path d=%22M12 52h20l10-26 18 50 10-24h18%22 fill=%22none%22 stroke=%22white%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0d9488" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body data-scene="emergency">
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+<div class="page">
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="index.html"><span class="brand-mark"><i data-icon="pulse"></i></span> Campus OPD</a>
+            <div class="nav-actions">
+                <button class="btn btn-secondary icon-btn" id="themeToggle" aria-label="Switch theme"></button>
+                <a class="btn btn-secondary btn-sm" id="backLink" href="index.html">Home</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="max-width: 860px; padding-top: 28px; padding-bottom: 80px;">
+        <div class="sos-strip" role="region" aria-label="Call for help">
+            <span><strong>Is someone in danger right now?</strong><br /><span class="text-sm">Call first. Then use this page so the clinic can reach them.</span></span>
+            <span class="flex" style="gap:10px; flex-wrap:wrap">
+                <a class="sos-call" href="tel:108"><i data-icon="phone" style="display:inline-flex"></i> Ambulance 108</a>
+                <a class="sos-call" href="tel:112"><i data-icon="phone" style="display:inline-flex"></i> Emergency 112</a>
+                <a class="sos-call hidden" id="campusCall" href="#"><i data-icon="phone" style="display:inline-flex"></i> <span>Campus clinic</span></a>
+            </span>
+        </div>
+
+        <section id="viewForm" class="card flat mt-3 sos-card" aria-live="polite">
+            <div class="sos-steps" id="steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+            <div class="form-error hidden" id="formError" role="alert"></div>
+
+            <div id="step1">
+                <h1 style="font-size: clamp(1.7rem, 4vw, 2.4rem)">What is happening?</h1>
+                <p>Tap the closest match. You can add details next.</p>
+                <div class="cat-grid" id="catGrid" role="group" aria-label="Type of emergency"></div>
+            </div>
+
+            <div id="step2" class="hidden">
+                <h2>Where and who?</h2>
+                <div class="field">
+                    <label id="whereLabel">Where is the patient?</label>
+                    <div class="chips" id="whereChips" role="group" aria-labelledby="whereLabel"></div>
+                </div>
+                <div class="field">
+                    <label for="landmark">Exact place</label>
+                    <div class="input-wrap"><input type="text" id="landmark" maxlength="80" placeholder="Block, floor, room number or a landmark" autocomplete="off" /></div>
+                    <div class="flex between center" style="margin-top:8px">
+                        <span class="field-hint" id="gpsHint">Staff walk to this spot, so be as exact as you can.</span>
+                        <button type="button" class="link-btn" id="gpsBtn">Share my GPS location</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label id="whoLabel">Who needs help?</label>
+                    <div class="mode-tabs" id="whoTabs" role="group" aria-labelledby="whoLabel" style="margin-bottom:0">
+                        <button type="button" data-who="me" aria-selected="true">It's me</button>
+                        <button type="button" data-who="other" aria-selected="false">Someone else</button>
+                    </div>
+                </div>
+                <div class="grid grid-2" style="gap:14px">
+                    <div class="field">
+                        <label for="pName" id="pNameLabel">Your name</label>
+                        <div class="input-wrap"><input type="text" id="pName" maxlength="80" placeholder="Full name" autocomplete="name" /></div>
+                    </div>
+                    <div class="field">
+                        <label for="pPhone">Phone number to reach you</label>
+                        <div class="input-wrap"><input type="tel" id="pPhone" maxlength="18" placeholder="e.g. 98765 43210" autocomplete="tel" inputmode="tel" /></div>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="pNote">Anything the clinic should know <span class="muted">(optional)</span></label>
+                    <div class="input-wrap"><textarea id="pNote" maxlength="250" rows="2" placeholder="Allergies, known conditions, what you saw happen"></textarea></div>
+                </div>
+                <div class="flex between center" style="gap:12px; flex-wrap:wrap">
+                    <button type="button" class="btn btn-secondary" id="back2">Back</button>
+                    <button type="button" class="btn btn-primary btn-lg" id="next2">Review and send</button>
+                </div>
+            </div>
+
+            <div id="step3" class="hidden" style="text-align:center">
+                <h2>Press and hold to send</h2>
+                <p class="mb-0" id="sumLine"></p>
+                <button type="button" class="hold" id="holdBtn" aria-label="Press and hold to send the emergency alert">
+                    <svg class="ringsvg" viewBox="0 0 214 214" aria-hidden="true"><circle cx="107" cy="107" r="100" id="holdRing"></circle></svg>
+                    <span><i data-icon="siren" style="display:inline-flex;width:34px;height:34px;margin:0 auto 4px"></i><br />SEND SOS<small>Hold for 1 second</small></span>
+                </button>
+                <p class="text-sm mt-2 mb-0">Holding stops it from going off by accident.</p>
+                <div class="flex center" style="justify-content:center; gap:12px; flex-wrap:wrap; margin-top:14px">
+                    <button type="button" class="btn btn-secondary" id="back3">Back</button>
+                    <button type="button" class="btn btn-secondary" id="sendNow">Can't hold? Send with one tap</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="viewTrack" class="card flat mt-3 sos-card hidden" aria-live="polite">
+            <div class="flex between" style="gap:14px; flex-wrap:wrap; align-items:flex-start">
+                <div>
+                    <div class="text-sm">Your alert</div>
+                    <div class="sos-id" id="tCode">EM-000</div>
+                </div>
+                <div style="text-align:right">
+                    <div class="text-sm">Raised</div>
+                    <div class="stat-number" id="tElapsed" style="font-size:1.8rem">00:00</div>
+                </div>
+            </div>
+            <h2 class="mt-2" id="tHeadline">Alert sent</h2>
+            <p id="tSub" class="mb-0"></p>
+            <div class="form-error hidden mt-2" id="tWarn" role="alert"></div>
+
+            <div class="timeline" id="tTimeline"></div>
+
+            <div class="grid grid-2" style="gap:12px">
+                <div><div class="text-sm">Patient</div><strong id="tWho">—</strong></div>
+                <div><div class="text-sm">Location</div><strong id="tWhere">—</strong></div>
+                <div><div class="text-sm">Situation</div><strong id="tWhat">—</strong></div>
+                <div><div class="text-sm">Responder</div><strong id="tResp">Waiting for the clinic</strong></div>
+            </div>
+
+            <div class="tips" id="tTips"></div>
+
+            <div class="flex" style="gap:10px; flex-wrap:wrap; margin-top:22px">
+                <a class="sos-call" href="tel:108"><i data-icon="phone" style="display:inline-flex"></i> 108</a>
+                <a class="sos-call" href="tel:112"><i data-icon="phone" style="display:inline-flex"></i> 112</a>
+                <button type="button" class="btn btn-secondary" id="copyLink">Copy tracking link</button>
+                <button type="button" class="btn btn-secondary hidden" id="cancelBtn">I'm safe, cancel alert</button>
+                <button type="button" class="btn btn-primary hidden" id="newBtn">Raise a new alert</button>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script type="module" src="emergency.js"></script>
+</body>
+</html>

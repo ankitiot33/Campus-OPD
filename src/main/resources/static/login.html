@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in — Campus OPD</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2225%22 fill=%22%230d9488%22/><path d=%22M12 52h20l10-26 18 50 10-24h18%22 fill=%22none%22 stroke=%22white%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0d9488" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body data-scene="student">
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+<div class="page">
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="index.html"><span class="brand-mark"><i data-icon="pulse"></i></span> Campus OPD</a>
+            <div class="nav-actions">
+                <button class="btn btn-secondary icon-btn" id="themeToggle" aria-label="Switch theme"></button>
+                <a class="btn btn-secondary btn-sm" href="index.html">Home</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="auth-wrap">
+        <div class="auth-grid">
+            <section class="auth-side" aria-live="polite">
+                <h2 id="sideTitle">Your clinic visit,<br /><span class="grad-text">without the wait.</span></h2>
+                <p id="sideLead">Sign in to take a token, follow your place in line and open past prescriptions.</p>
+                <ul id="sideList"></ul>
+            </section>
+
+            <section class="card flat auth-card" aria-label="Account">
+                <div class="role-tabs" id="roleTabs" data-active="student" role="tablist" aria-label="I am a">
+                    <span class="glider"></span>
+                    <button type="button" role="tab" id="tabStudent" data-role="student" aria-selected="true"><i data-icon="cap"></i> Student</button>
+                    <button type="button" role="tab" id="tabStaff" data-role="staff" aria-selected="false"><i data-icon="badge"></i> Doctor / Staff</button>
+                </div>
+
+                <div id="viewMain" class="pane-enter">
+                    <div class="mode-tabs" role="tablist">
+                        <button type="button" role="tab" id="modeLogin" data-mode="login" aria-selected="true">Log in</button>
+                        <button type="button" role="tab" id="modeSignup" data-mode="signup" aria-selected="false">Create account</button>
+                    </div>
+
+                    <form id="loginForm" novalidate autocomplete="on">
+                        <div class="form-error hidden" id="loginError" role="alert"></div>
+                        <div class="field">
+                            <label for="loginEmail">E-mail</label>
+                            <div class="input-wrap"><input type="email" id="loginEmail" autocomplete="username" placeholder="you@example.com" required /></div>
+                        </div>
+                        <div class="field">
+                            <label for="loginPassword">Password</label>
+                            <div class="input-wrap"><input type="password" id="loginPassword" autocomplete="current-password" placeholder="Your password" required /></div>
+                        </div>
+                        <div class="flex between center mb-0" style="margin-bottom:16px">
+                            <span class="text-sm muted">We'll e-mail you a code to finish.</span>
+                            <button type="button" class="link-btn" id="forgotLink">Forgot password?</button>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginBtn">Continue</button>
+                    </form>
+
+                    <form id="signupForm" class="hidden" novalidate autocomplete="on">
+                        <div class="form-error hidden" id="signupError" role="alert"></div>
+                        <div class="field">
+                            <label for="signupName">Full name</label>
+                            <div class="input-wrap"><input type="text" id="signupName" autocomplete="name" placeholder="Your full name" required /></div>
+                        </div>
+                        <div class="field">
+                            <label for="signupEmail">E-mail</label>
+                            <div class="input-wrap"><input type="email" id="signupEmail" autocomplete="email" placeholder="you@example.com" required /></div>
+                        </div>
+                        <div class="field">
+                            <label for="signupPassword">Password</label>
+                            <div class="input-wrap"><input type="password" id="signupPassword" autocomplete="new-password" placeholder="Create a password" required /></div>
+                            <div class="strength"><i id="strengthBar"></i></div>
+                            <div class="checks" id="pwChecks">
+                                <span data-rule="len">At least 8 characters</span>
+                                <span data-rule="upper">One uppercase letter</span>
+                                <span data-rule="num">One number</span>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="signupConfirm">Confirm password</label>
+                            <div class="input-wrap"><input type="password" id="signupConfirm" autocomplete="new-password" placeholder="Type it again" required /></div>
+                        </div>
+                        <div class="field hidden" id="staffCodeField">
+                            <label for="staffCode">Staff access code</label>
+                            <div class="input-wrap"><input type="password" id="staffCode" autocomplete="off" placeholder="Given by the clinic administrator" /></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg" id="signupBtn">Create account</button>
+                    </form>
+
+                    <div class="divider">or</div>
+                    <div class="g-btn-wrap" id="googleWrap">
+                        <button type="button" class="btn btn-secondary btn-block" id="googleFallback"><span style="width:20px;height:20px;display:inline-flex" id="gIcon"></span> Continue with Google</button>
+                    </div>
+                    <a class="sos-strip mt-3" href="emergency.html" style="--primary:#ff4d5e;--primary-2:#ffb020;--primary-ink:#2b050a;text-decoration:none">
+                        <span><strong>Medical emergency?</strong><br /><span class="text-sm">No login needed. Clinic staff are alerted at once.</span></span>
+                        <span class="sos-call"><i data-icon="siren" style="display:inline-flex"></i> Emergency</span>
+                    </a>
+                </div>
+
+                <div id="viewOtp" class="hidden">
+                    <h3 id="otpTitle">Check your e-mail</h3>
+                    <p class="mb-0">We sent a 6-digit code to <strong id="otpEmail" style="color:var(--text)"></strong>.</p>
+                    <div class="form-error hidden" id="otpError" role="alert" style="margin-top:14px"></div>
+                    <div class="form-info hidden" id="otpDev" style="margin-top:14px"></div>
+                    <div class="otp-boxes" id="otpBoxes" aria-label="6-digit code"></div>
+                    <div class="field hidden" id="totpField" style="margin-top:14px">
+                        <label for="totpCode">Authenticator app code</label>
+                        <input id="totpCode" inputmode="text" autocomplete="one-time-code" maxlength="12" placeholder="6-digit code or recovery code">
+                    </div>
+                    <button type="button" class="btn btn-primary btn-block btn-lg" id="otpVerifyBtn">Verify and continue</button>
+                    <div class="flex between center mt-2">
+                        <button type="button" class="link-btn" id="otpBack">Back</button>
+                        <button type="button" class="link-btn" id="otpResend" disabled>Resend code</button>
+                    </div>
+                </div>
+
+                <div id="viewForgot" class="hidden">
+                    <h3>Reset your password</h3>
+                    <p>Enter your account e-mail and we'll send you a code.</p>
+                    <form id="forgotForm" novalidate>
+                        <div class="form-error hidden" id="forgotError" role="alert"></div>
+                        <div class="field">
+                            <label for="forgotEmail">E-mail</label>
+                            <div class="input-wrap"><input type="email" id="forgotEmail" autocomplete="email" placeholder="you@example.com" required /></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg" id="forgotBtn">Send code</button>
+                    </form>
+                    <div class="mt-2"><button type="button" class="link-btn" id="forgotBack">Back to log in</button></div>
+                </div>
+
+                <div id="viewReset" class="hidden">
+                    <h3>Choose a new password</h3>
+                    <p class="mb-0">Enter the code sent to <strong id="resetEmail" style="color:var(--text)"></strong>.</p>
+                    <div class="form-error hidden" id="resetError" role="alert" style="margin-top:14px"></div>
+                    <div class="form-info hidden" id="resetDev" style="margin-top:14px"></div>
+                    <div class="otp-boxes" id="resetBoxes" aria-label="6-digit code"></div>
+                    <div class="field">
+                        <label for="resetPassword">New password</label>
+                        <div class="input-wrap"><input type="password" id="resetPassword" autocomplete="new-password" placeholder="New password" /></div>
+                        <div class="field-hint">8+ characters, one uppercase letter, one number.</div>
+                    </div>
+                    <div class="field">
+                        <label for="resetConfirm">Confirm new password</label>
+                        <div class="input-wrap"><input type="password" id="resetConfirm" autocomplete="new-password" placeholder="Type it again" /></div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-block btn-lg" id="resetBtn">Update password</button>
+                    <div class="mt-2"><button type="button" class="link-btn" id="resetBack">Back to log in</button></div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script type="module" src="auth.js"></script>
+</body>
+</html>

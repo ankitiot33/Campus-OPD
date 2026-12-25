@@ -1,0 +1,16 @@
+.env
+.env.*
+*.env
+!.env.example
+logs/
+*.log
+target/
+backups/
+.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store

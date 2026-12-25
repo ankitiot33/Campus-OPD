@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>You are offline — Campus OPD</title>
+    <meta name="robots" content="noindex" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0d9488" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="offline.css" />
+</head>
+<body>
+<main class="offline">
+    <div class="card">
+        <h1>No internet right now</h1>
+        <p>Queue, tokens and prescriptions need a connection. This page works without one.</p>
+        <div class="sos">
+            <h2>If this is an emergency, call now</h2>
+            <a class="btn btn-emergency btn-lg" href="tel:108">Ambulance 108</a>
+            <a class="btn btn-emergency btn-lg" href="tel:112">Emergency 112</a>
+        </div>
+        <p class="text-sm">Do not wait for the internet. Shout for help, send someone to the clinic or the main gate, and call.</p>
+        <button type="button" class="btn btn-primary" id="retry">Try again</button>
+    </div>
+</main>
+<script src="offline.js"></script>
+</body>
+</html>
